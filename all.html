@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Live event ticket booking</title>
+
+  <!-- Fill in real values in your CMS only - do not commit them. -->
+  <script>
+    window.GBN_CONFIG = window.GBN_CONFIG || {
+      tickets: {
+        price: 2, // GBP per ticket
+        maxPerUser: 2,
+        salesOpen: true, // false = "Sold out" and the popup never opens
+      },
+      hubspot: {
+        portalId: 'YOUR_HUBSPOT_PORTAL_ID',
+        formId: 'YOUR_HUBSPOT_FORM_ID',
+        region: 'YOUR_HUBSPOT_REGION', // e.g. "eu1"
+      },
+      // HubSpot field names: "0-1/" + contact property internal name
+      hubspotFields: {
+        email: '0-1/email',
+        tickets: '0-1/YOUR_TICKETS_PROPERTY',
+        userId: '0-1/YOUR_USER_ID_PROPERTY',
+        eventEmail: '0-1/YOUR_EVENT_EMAIL_PROPERTY',
+      },
+      payments: {
+        donationsUrl: 'https://YOUR_API_DOMAIN/YOUR/DONATIONS/ENDPOINT',
+        checkoutPlan: 'YOUR_CHECKOUT_PLAN_CODE', // plan the site-wide checkout opens
+        genericItemCode: 'YOUR_GENERIC_ITEM_CODE', // item it sends by default
+        eventItemCode: 'YOUR_EVENT_ITEM_CODE', // item it is rewritten to on this page
+      },
+      vouchers: {
+        url: 'https://YOUR_API_DOMAIN/YOUR/VOUCHERS/ENDPOINT',
+        campaign: 'YOUR_CAMPAIGN_KEY',
+      },
+    };
+  </script>
+
+  <style>
+/* ─── PAGE + HEADER ─── */
+.anniversary-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+.header {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: linear-gradient(to top, #4e0207 0%, #620309 100%);
+}
+.header-img {
+  display: flex;
+  justify-self: center;
+  height: auto;
+  max-height: 670px;
+  margin: 0 auto;
+}
+.header-content {
+  position: absolute;
+  bottom: 20px;
+  width: 100%;
+  padding: 0 20px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.main-headline {
+  margin: 24px !important;
+  color: #fff;
+  text-shadow: 2.71px 2.71px 2.71px rgba(0, 0, 0, 0.25);
+  font-size: 70px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: normal;
+}
+.header-date {
+  margin: 0 auto;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 28px;
+}
+@media (max-width: 768px) {
+  .main-headline {
+    text-shadow: 1.14px 1.14px 1.14px rgba(0, 0, 0, 0.25);
+    font-size: 29.5px;
+  }
+  .header-img {
+    display: block;
+    width: 100%;
+  }
+  .header-content {
+    left: 0;
+    z-index: 2;
+  }
+}
+
+/* ─── CHRISTMAS TICKETING SECTION ─── */
+.xmas-tickets {
+  width: 100%;
+  background: linear-gradient(90deg, #ffffff 0%, #f1f3f9 55%, #e7ebf5 100%);
+}
+.xmas-tickets__inner {
+  max-width: 802px;
+  margin: 0 auto;
+  padding: 56px 20px 40px;
+  box-sizing: border-box;
+}
+/* Title with red underline */
+.xmas-tickets__title {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 44px;
+  padding: 0 0 14px;
+  color: #0032aa;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  border: none;
+}
+.xmas-tickets__title::after {
+  content: "";
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: #c20000;
+}
+/* Intro text */
+.xmas-tickets__intro p {
+  color: #3d4155;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 25px;
+  margin: 0 0 24px;
+  text-align: left;
+}
+.xmas-tickets__intro p:last-child {
+  margin-bottom: 0;
+}
+/* Charity block */
+.xmas-charity {
+  display: grid;
+  grid-template-columns: 1fr 298px;
+  gap: 24px;
+  align-items: center;
+  margin: 40px 0 38px;
+}
+.xmas-charity__title {
+  color: #0032aa;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 12px;
+}
+.xmas-charity__desc,
+.xmas-charity__note {
+  color: #3d4155;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 25px;
+  margin: 0 0 10px;
+}
+.xmas-charity__desc a {
+  text-decoration: underline;
+}
+.xmas-charity__note {
+  color: #000f55;
+  /* font-size: 17px; */
+  font-weight: 700;
+  /* line-height: 21px;
+  margin: 0; */
+}
+.xmas-charity__img-wrap {
+  aspect-ratio: 298 / 168;
+  background: #d9d9d9;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.xmas-charity__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Divider */
+.xmas-divider {
+  border: none;
+  border-top: 1px solid #d5d8e0;
+  margin: 0;
+}
+/* Event block */
+.xmas-event {
+  display: grid;
+  grid-template-columns: 297px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 38px 0 28px;
+}
+.xmas-event__img-wrap {
+  aspect-ratio: 297 / 167;
+  background: #d9d9d9;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.xmas-event__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.xmas-event__title {
+  color: #0032aa;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0 0 10px;
+}
+.xmas-event__details,
+.xmas-event__pills {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.xmas-event__details li {
+  color: #3d4155;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 25px;
+  margin: 0;
+  padding: 0;
+}
+.xmas-event__details li::before,
+.xmas-event__pills li::before {
+  content: none;
+}
+.xmas-event__details strong {
+  font-weight: 700;
+}
+.xmas-event__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.xmas-event__pills li {
+  background: #e8edfa;
+  color: #000f55;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 7px 14px;
+  border-radius: 16px;
+  margin: 0;
+}
+/* Book Tickets button */
+.xmas-event__cta {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 38px;
+}
+.xmas-book-btn {
+  width: 351px;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 24px;
+  background: #c20000;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 24px;
+  cursor: pointer;
+}
+.xmas-book-btn:hover {
+  background: #a00000;
+  color: #fff;
+}
+.xmas-book-btn:focus-visible {
+  outline: 3px solid #0032aa;
+  outline-offset: 2px;
+}
+/* Small print */
+.xmas-small {
+  color: #4a4a4a;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  margin: 22px 0 0;
+}
+/* ─── MOBILE ─── */
+@media (max-width: 768px) {
+  .xmas-tickets__inner {
+    padding: 24px 16px 28px;
+  }
+  /* Title: two centred lines, red line under the whole block */
+  .xmas-tickets__title {
+    width: 100%;
+    font-size: 26px;
+    line-height: 32px;
+    margin: 0 0 24px;
+    padding-bottom: 12px;
+  }
+  .xmas-tickets__title::after {
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+  /* Intro: centred, smaller */
+  .xmas-tickets__intro p {
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+    margin: 0 0 20px;
+  }
+  /* Charity: image on top, text below */
+  .xmas-charity {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 24px 0;
+  }
+  .xmas-charity__img-wrap {
+    order: -1;
+    border-radius: 6px;
+  }
+  .xmas-charity__title {
+    font-size: 17px;
+    margin: 0 0 8px;
+  }
+  .xmas-charity__desc {
+    font-size: 15px;
+    line-height: 21px;
+    margin: 0 0 8px;
+  }
+  .xmas-charity__note {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  /* Event: image on top, details below */
+  .xmas-event {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 24px 0 16px;
+  }
+  .xmas-event__img-wrap {
+    border-radius: 6px;
+  }
+  .xmas-event__title {
+    font-size: 17px;
+    margin: 0 0 8px;
+  }
+  .xmas-event__details li {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  .xmas-event__pills {
+    margin-top: 12px;
+  }
+  .xmas-event__pills li {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  /* Button: full width */
+  .xmas-event__cta {
+    margin: 0 0 24px;
+  }
+  .xmas-book-btn {
+    width: 100%;
+    font-size: 16px;
+  }
+  /* Small print */
+  .xmas-small {
+    font-size: 11px;
+    line-height: 16px;
+    margin-top: 20px;
+  }
+}
+/* ─── MOBILE HEADER (as per mobile screenshot) ───
+   Title is already shown in the section below, so on mobile the header
+   only shows the date line, in dark text, without the dark gradient. */
+@media (max-width: 768px) {
+  .header {
+    background: #f5f5f5;
+  }
+  .header::after {
+    display: none;
+  }
+  .header .header-desc {
+    display: none;
+  }
+  .header .header-content {
+    bottom: 10px;
+    padding: 0 12px;
+  }
+  .header .header-date {
+    /* color: #1f1f1f; */
+    color: #fff;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+}
+/* Notice for users who already booked (live-show-booked-notice.js) */
+.xmas-booked-notice {
+  max-width: 560px;
+  margin: -24px auto 32px;
+  padding: 12px 16px;
+  background: #fdecec;
+  border: 1px solid #c20000;
+  /* border-left: 4px solid #c20000; */
+  border-radius: 6px;
+  color: #8a0000;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}
+@media (max-width: 768px) {
+  .xmas-booked-notice {
+    font-size: 13px;
+    margin: -12px auto 24px;
+  }
+}
+/* ─── TICKET TERMS & CONDITIONS (replaces .xmas-small) ─── */
+.xmas-terms {
+  margin: 22px 0 0;
+  color: #4a4a4a;
+  text-align: left;
+}
+.xmas-terms__title {
+  color: #000f55;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 22px;
+  margin: 0 0 10px;
+  text-align: center;
+}
+.xmas-terms__list {
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: disc;
+}
+.xmas-terms__list li {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  margin: 0 0 6px;
+  padding: 0;
+}
+.xmas-terms__list li:last-child {
+  margin-bottom: 0;
+}
+.xmas-terms__list strong {
+  color: #1f1f1f;
+  font-weight: 700;
+}
+@media (max-width: 768px) {
+  .xmas-terms__title {
+    font-size: 15px;
+  }
+  .xmas-terms__list li {
+    font-size: 11px;
+    line-height: 16px;
+  }
+}
+/* ─── POPUP STEPS: "Continue to guest details" / "Change number of tickets" ─── */
+.tmodal-next {
+  width: 100%;
+  background: #000f55;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  margin: 0 0 8px;
+}
+.tmodal-next:hover {
+  background: #0032aa;
+}
+.tmodal-change {
+  display: block;
+  margin: 0 auto 8px;
+  padding: 4px 8px;
+  background: none;
+  border: none;
+  color: #0032aa;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.tmodal-next[hidden],
+.tmodal-change[hidden] {
+  display: none !important;
+}
+/* ─── ALREADY PURCHASED (5-already-purchased.js) ─── */
+.xmas-book-btn.is-checking {
+  opacity: 0.7;
+  cursor: progress;
+}
+.xmas-book-btn.is-purchased,
+.xmas-book-btn.is-purchased:hover {
+  background: #9a9a9a;
+  color: #fff;
+  cursor: not-allowed;
+  white-space: normal;
+  font-size: 16px;
+  line-height: 22px;
+  padding: 8px 20px;
+}
+.xmas-purchase-error {
+  color: #c20000;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  margin: -24px 0 32px;
+}
+@media (max-width: 768px) {
+  .xmas-book-btn.is-purchased {
+    font-size: 15px;
+  }
+  .xmas-purchase-error {
+    font-size: 13px;
+    margin: -12px 0 24px;
+  }
+}
+
+/* ─── TICKET MODAL ─── */
+.tmodal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0, 15, 85, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+.tmodal-overlay[hidden] {
+  display: none;
+}
+.tmodal {
+  position: relative;
+  background: #fff;
+  width: 100%;
+  max-width: 860px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  /* border-radius: 8px; */
+  padding: 32px 28px 28px;
+  box-sizing: border-box;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  color: #1f1f1f;
+  text-align: left;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+.tmodal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  font-size: 30px;
+  line-height: 1;
+  color: #000f55;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.tmodal-close:hover {
+  background: #f5f5f5;
+}
+.tmodal-title {
+  color: #0032aa;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  padding-right: 40px;
+}
+.tmodal-event {
+  color: #000f55;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+  margin: 0 0 24px;
+}
+.tmodal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tmodal-label {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000f55;
+}
+.tmodal-stepper {
+  display: flex;
+  align-items: center;
+  border: 2px solid #000f55;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.tmodal-step {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: #f5f5f5;
+  color: #000f55;
+  font-size: 22px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tmodal-step:hover:not(:disabled) {
+  background: #e3e8f5;
+}
+.tmodal-step:disabled {
+  color: #9a9a9a;
+  cursor: not-allowed;
+}
+.tmodal-qty {
+  min-width: 48px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: #000f55;
+}
+.tmodal-hint {
+  font-size: 14px;
+  color: #4a4a4a;
+  margin: 8px 0 20px;
+}
+.tmodal-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1px solid #ddd;
+  padding: 16px 0;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000f55;
+}
+.tmodal-total strong {
+  font-size: 24px;
+  color: #0032aa;
+}
+.tmodal-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 20px;
+  cursor: pointer;
+  margin-bottom: 12px;
+}
+.tmodal-check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: #0032aa;
+  cursor: pointer;
+}
+.tmodal a {
+  color: #0032aa;
+  text-decoration: underline;
+}
+.tmodal-small {
+  font-size: 12px;
+  line-height: 18px;
+  color: #4a4a4a;
+  margin: 0 0 16px;
+}
+.tmodal-error {
+  color: #c20000;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.tmodal-error:empty {
+  display: none;
+}
+.tmodal-submit {
+  width: 100%;
+  background: #000f55;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.tmodal-submit:hover {
+  background: #0032aa;
+}
+.tmodal button:focus-visible,
+.tmodal a:focus-visible,
+.tmodal input:focus-visible {
+  outline: 3px solid #0032aa;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .tmodal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .tmodal {
+    max-width: none;
+    max-height: 90vh;
+    border-radius: 12px 12px 0 0;
+    padding: 28px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* ─── Text above the HubSpot form: info box ─── */
+.tmodal-form-intro {
+  position: relative;
+  margin: 4px 0 16px;
+  padding: 14px 16px 14px 44px;
+  background: #eef2fb;
+  border: 1px solid #c9d4f0;
+  border-left: 4px solid #0032aa;
+  border-radius: 6px;
+  color: #000f55;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* "i" info icon */
+.tmodal-form-intro::before {
+  content: "i";
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #0032aa;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 20px;
+  text-align: center;
+}
+.tmodal-form-intro p {
+  margin: 0 0 6px;
+}
+.tmodal-form-intro p:first-child {
+  font-weight: 600;
+}
+.tmodal-form-intro p:last-child {
+  margin-bottom: 0;
+}
+.tmodal-form-intro a {
+  color: #0032aa;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tmodal-form-intro a:hover {
+  color: #c20000;
+}
+.tmodal-form-intro[hidden] {
+  display: none !important;
+}
+/* ─── "Change number of tickets": outlined secondary button ─── */
+.tmodal-change {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 10px 16px;
+  background: #fff;
+  border: 2px solid #000f55;
+  border-radius: 6px;
+  color: #000f55;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tmodal-change::before {
+  content: "←";
+  font-size: 16px;
+  line-height: 1;
+}
+.tmodal-change:hover {
+  background: #000f55;
+  color: #fff;
+}
+.tmodal-change:focus-visible {
+  outline: 3px solid #0032aa;
+  outline-offset: 2px;
+}
+.tmodal-change[hidden] {
+  display: none !important;
+}
+@media (max-width: 480px) {
+  .tmodal-form-intro {
+    font-size: 13px;
+    padding: 12px 14px 12px 40px;
+  }
+  .tmodal-form-intro::before {
+    top: 12px;
+    left: 12px;
+  }
+  .tmodal-change {
+    font-size: 14px;
+  }
+}
+/* Validation message above the HubSpot form */
+.tmodal-form-warning {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  background: #fdecec;
+  border: 1px solid #c20000;
+  border-radius: 6px;
+  color: #8a0000;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.tmodal-form-warning[hidden] {
+  display: none !important;
+}
+
+/* Hide the pay button until the guest form is submitted */
+.tmodal-submit[hidden] {
+  display: none !important;
+}
+/* guest form inside the popup */
+.tmodal-form {
+  margin: 8px 0 16px;
+}
+/* Locked payment button */
+.tmodal-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.tmodal-submit:disabled:hover {
+  background: #c20000;
+}
+/* Hint under the locked button */
+.tmodal-lock-hint {
+  font-size: 13px;
+  line-height: 18px;
+  color: #4a4a4a;
+  text-align: center;
+  margin: 10px 0 0;
+}
+.tmodal-lock-hint[hidden] {
+  display: none;
+}
+/* Thank-you text after the guest form was submitted */
+.tmodal-form-thanks {
+  margin: 0;
+  padding: 24px 16px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  color: #000f55;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+/* HubSpot form container (hidden while choosing the number of tickets) */
+.tmodal-form[hidden] {
+  display: none !important;
+}
+.tmodal-form .hs-form-frame {
+  min-height: 200px;
+}
+/* Account email: visible but not editable */
+.tmodal-form input.tmodal-locked {
+  background: #eceef3 !important;
+  color: #4a4a4a !important;
+  border-color: #c9cdd8 !important;
+  cursor: not-allowed;
+}
+.tmodal-form input.tmodal-locked:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Sales closed */
+.xmas-book-btn.is-sold-out,
+.xmas-book-btn:disabled {
+  background: #9a9a9a;
+  cursor: not-allowed;
+}
+.xmas-book-btn.is-sold-out:hover,
+.xmas-book-btn:disabled:hover {
+  background: #9a9a9a;
+}
+.xmas-sold-out-msg {
+  color: #000f55;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+  margin: -24px 0 32px;
+}
+@media (max-width: 768px) {
+  .xmas-sold-out-msg {
+    font-size: 13px;
+    margin: -12px 0 24px;
+  }
+}
+
+.faq-section {
+  width: 100%;
+  max-width: 770px;
+  margin: 0 auto;
+  padding: 0 0 60px 0;
+}
+.faq-title {
+  color: #000f55;
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 20px;
+}
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.faq-item {
+  border-top: 1px solid #d5d5d5;
+}
+.faq-item:last-child {
+  border-bottom: 1px solid #d5d5d5;
+}
+.faq-toggle {
+  width: 100%;
+  background: none;
+  border: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  gap: 16px;
+}
+.faq-question {
+  color: #000f55;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+}
+/* chevron icon */
+.faq-icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.faq-icon::after {
+  content: "";
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid #000f55;
+  border-bottom: 2px solid #000f55;
+  transform: rotate(45deg);
+  margin-top: -4px;
+  transition: transform 0.2s ease, margin-top 0.2s ease;
+}
+.faq-item--open .faq-icon::after {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+.faq-body {
+  display: none;
+  padding: 0 0 20px;
+  flex-direction: column;
+  gap: 12px;
+}
+.faq-item--open .faq-body {
+  display: flex;
+}
+.faq-body p {
+  color: #1f1f1f;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  margin: 0;
+}
+.faq-body a {
+  color: #0032aa;
+  text-decoration: underline;
+}
+/* Mobile */
+@media (max-width: 768px) {
+  .faq-section {
+    padding: 30px 15px;
+  }
+}
+  </style>
+</head>
+<body>
+<div class="anniversary-page-wrapper">
+  <!-- HEADER -->
+  <div class="header">
+    <img src="https://assets.rbl.ms/68803379/origin.png" class="header-img" alt="GB News Live Christmas Special" />
+    <div class="header-content">
+      <!-- <p class="header-desc">GB News Live Christmas Special</p> -->
+      <p class="main-headline">FARAGE CHRISTMAS SPECIAL</p>
+      <p class="header-date">Thursday 17 December 2026 | Romford, Essex</p>
+    </div>
+  </div>
+
+  <!-- TICKETING -->
+  <div id="s1" class="xmas-tickets">
+    <div class="xmas-tickets__inner">
+      <h2 class="xmas-tickets__title">Farage Christmas Special</h2>
+
+      <div class="xmas-tickets__intro">
+        <p>Join Nigel Farage for a festive live show, broadcast live from Romford, Essex.</p>
+        <p>
+          Be part of the studio audience as Nigel takes questions from the crowd, shares his reflections on the year and
+          brings the Christmas celebrations to viewers across the UK.
+        </p>
+        <p>
+          The evening kicks off at 6pm with a special edition of Dewbs &amp; Co, before Nigel takes to the stage at 7pm.
+        </p>
+        <p>Enjoy the festive atmosphere, grab a drink and experience the excitement of live television.</p>
+        <p>Places are limited, so book your tickets today!</p>
+      </div>
+
+      <!-- CHARITY -->
+      <div class="xmas-charity">
+        <div class="xmas-charity__text">
+          <h3 class="xmas-charity__title">In Support of Harold Hill Foodbank</h3>
+          <p class="xmas-charity__desc">
+           We're proud to support Harold Hill Foodbank, helping local families facing hardship with emergency food and vital support to rebuild their lives.
+          </p>
+          <p class="xmas-charity__note">Tickets are just £2 per person, with all profits donated to Harold Hill Foodbank.</p>
+            <p class="xmas-charity__desc">
+            If you'd like to give a little more this Christmas, please consider donating directly at
+            <a href="https://haroldhill.foodbank.org.uk/" target="_blank" rel="noopener">haroldhill.foodbank.org.uk</a>.
+            Every donation makes a difference.
+            </p>
+        </div>
+        <div class="xmas-charity__img-wrap">
+          
+          <img src="https://assets.rbl.ms/68853630/origin.png" class="xmas-charity__img" alt="Harold Hill Foodbank" />
+        </div>
+      </div>
+
+      <hr class="xmas-divider" />
+
+      <!-- EVENT -->
+      <div class="xmas-event">
+        <div class="xmas-event__img-wrap">
+          
+          <img
+            src="https://assets.rbl.ms/68853528/origin.png"
+            class="xmas-event__img"
+            alt="Michelle Dewberry and Nigel Farage" />
+        </div>
+        <div class="xmas-event__info">
+          <h3 class="xmas-event__title">Farage Christmas Special</h3>
+          <ul class="xmas-event__details">
+            <li>
+              <strong>Date:</strong>
+              17 December
+            </li>
+            <li>
+              <strong>Location:</strong>
+              Romford, Essex
+            </li>
+            <li>
+              <strong>Dewbs &amp; Co:</strong>
+              6pm
+            </li>
+            <li>
+              <strong>Farage Christmas Special:</strong>
+              7pm
+            </li>
+          </ul>
+          <ul class="xmas-event__pills">
+            <li>Doors open 5pm</li>
+            <li>Last entry 6pm</li>
+            <li>£2 per person</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Opens the booking popup -->
+      <div class="xmas-event__cta">
+        <button
+          type="button"
+          id="ticket-btn-1"
+          class="xmas-book-btn"
+          aria-haspopup="dialog"
+          aria-controls="ticket-modal">
+          Book Tickets
+        </button>
+      </div>
+
+      <hr class="xmas-divider" />
+
+      <!-- Ticket Terms & Conditions (target of the link in the popup) -->
+      <div class="xmas-terms" id="ticket-terms">
+        <h3 class="xmas-terms__title">Ticket Terms &amp; Conditions</h3>
+        <ul class="xmas-terms__list">
+          <li>
+            <strong>Security verification:</strong>
+            All ticket applications are subject to security verification checks. Applicants will receive a booking
+            confirmation email once these checks have been successfully completed. Applicants who do not pass security
+            verification will receive a full refund of their ticket purchase.
+          </li>
+          <li>
+            <strong>Ticket allocation:</strong>
+            A maximum of two tickets per user applies. Multiple bookings exceeding this allowance may be cancelled.
+          </li>
+          <li>
+            <strong>Refund policy:</strong>
+            Tickets are non-refundable in the event of a change of mind, change in personal circumstances or inability
+            to attend, except where required by law.
+          </li>
+          <li>
+            <strong>Venue details:</strong>
+            The exact venue address and arrival instructions will be emailed to confirmed ticket holders 24 hours before
+            the event.
+          </li>
+          <li>
+            <strong>Age restrictions and identification:</strong>
+            All attendees must be aged 18 or over and present valid photographic ID upon arrival.
+          </li>
+          <li>
+            <strong>Security and bag policy:</strong>
+            Bags must be no larger than A4 size and will be subject to security searches.
+          </li>
+          <li>
+            <strong>Admission:</strong>
+            GB News reserves the right to refuse admission on security, safety or conduct grounds.
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <!-- /#s1 -->
+
+  <!-- FAQ -->
+  <div class="faq-section">
+    <h2 class="faq-title">FAQ</h2>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">What should I wear?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>
+            You may appear on camera as part of our live studio audience, so dress to impress! Please avoid clothing
+            featuring prominent logos, emblems or symbols.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">Is there a minimum age to attend?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>Yes. All attendees must be aged 18 or over and present valid photographic ID upon arrival.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">Can I bring food or drinks?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>
+            Food and drinks are not permitted inside the studio. However, a waiting area with a bar will be available
+            for refreshments before and after the broadcasts.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">Will parking be available?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>Yes, complimentary parking will be available on site.</p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">When will I receive the venue details?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>
+            For security reasons, the exact venue address and arrival instructions will be emailed to confirmed ticket
+            holders 24 hours before the event.
+          </p>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-toggle">
+          <span class="faq-question">Will the event be televised?</span>
+          <span class="faq-icon"></span>
+        </button>
+        <div class="faq-body">
+          <p>
+            Yes. Both programmes will be broadcast live on GB News. Audience members may appear on camera during the
+            broadcasts.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- /.faq-list -->
+  </div>
+  <!-- /.faq-section -->
+</div>
+<!-- /.anniversary-page-wrapper -->
+
+<!-- TICKET MODAL -->
+<div class="tmodal-overlay" id="ticket-modal" hidden>
+  <div class="tmodal" role="dialog" aria-modal="true" aria-labelledby="tmodal-title" aria-describedby="tmodal-desc">
+    <button type="button" class="tmodal-close" aria-label="Close booking window">&times;</button>
+
+    <h2 id="tmodal-title" class="tmodal-title">Book your tickets</h2>
+    <p id="tmodal-desc" class="tmodal-event">
+      Farage Christmas Special
+      <br />
+      Thursday 17 December | Romford, Essex
+    </p>
+
+    <!-- Ticket quantity -->
+    <div class="tmodal-row">
+      <span id="tmodal-qty-label" class="tmodal-label">Number of tickets</span>
+      <div class="tmodal-stepper" role="group" aria-labelledby="tmodal-qty-label">
+        <button type="button" class="tmodal-step" data-step="-1" aria-label="Remove one ticket">&minus;</button>
+        <output id="tmodal-qty" class="tmodal-qty" aria-live="polite">1</output>
+        <button type="button" class="tmodal-step" data-step="1" aria-label="Add one ticket">+</button>
+      </div>
+    </div>
+    <p class="tmodal-hint">£2 per ticket · maximum 2 tickets per user</p>
+
+    <!-- Total price -->
+    <div class="tmodal-total">
+      <span>Total</span>
+      <strong id="tmodal-total">£2.00</strong>
+    </div>
+
+    <!-- Step 1: choose the number of tickets, then load the form for that many guests -->
+    <button type="button" class="tmodal-next" id="tmodal-next">Continue to details</button>
+    <button type="button" class="tmodal-change" id="tmodal-change" hidden>Change number of tickets or details</button>
+
+    <!-- Text shown only above the HubSpot form -->
+    <div class="tmodal-form-intro" id="tmodal-form-intro" hidden>
+      <p>
+        All applications are subject to security verification. Please complete the form below and continue to payment.
+        Please see
+        <a href="#ticket-terms" class="tmodal-terms-link">terms and conditions here</a>
+        .
+      </p>
+    </div>
+
+    <!-- Step 2: guest details (HubSpot form, inserted by JS) -->
+    <div class="tmodal-form"></div>
+
+    <p class="tmodal-error" id="tmodal-error" role="alert"></p>
+
+    <!-- Hidden amount field read by the site-wide checkout script (tickets x price) -->
+    <input type="hidden" id="gbn-other-amount" value="2" />
+
+    <!-- Step 3: payment - shown only after the HubSpot form is submitted -->
+    <!-- plan-btn + data-plan tell the site-wide checkout script to open the payment modal (data-plan set from config) -->
+    <button
+      type="button"
+      class="tmodal-submit plan-btn"
+      id="tmodal-submit"
+      data-plan=""
+      disabled
+      hidden>
+      Continue to payment
+    </button>
+  </div>
+</div>
+
+<!--
+  Payment step: the checkout modal (card, PayPal, Apple Pay, Google Pay, 3-D Secure)
+  is a separate site-wide component and is not part of this repository.
+  It opens when the ".plan-btn" in the popup is clicked and reads #gbn-other-amount.
+-->
+
+<!-- Already-purchased guard: must run before the booking script's click handlers -->
+<script>
+// ── LIVE SHOW: BLOCK USERS WHO ALREADY PURCHASED ──
+// If the user already holds tickets for this campaign (vouchers endpoint, quantity > 0),
+// the "Book Tickets" button is locked. Runs in the capture phase, BEFORE the booking
+// click handlers, so it also covers a click made before the page-load check has finished.
+(function () {
+  // ── Settings ──
+  const VOUCHERS_ENDPOINT = window.GBN_CONFIG.vouchers.url;
+  const CAMPAIGN = window.GBN_CONFIG.vouchers.campaign;
+
+  // If the vouchers endpoint fails: false = let the user book, true = block until it works
+  const BLOCK_ON_ERROR = false;
+
+  const BOOK_BTN = '#ticket-btn-1';
+  const PAY_BTN = '#tmodal-submit';
+
+  const TEXT_PURCHASED = 'Tickets already purchased';
+  const TEXT_CHECKING = 'Checking…';
+  const TEXT_ERROR = 'We couldn’t check your booking right now. Please try again in a moment.';
+
+  let purchased = false;
+  let checking = false;
+  let bypass = false; // true only while we replay a click we already approved
+
+  const isLoggedIn = () => !!(window.gbnID && window.gbnID._isLoggedIn);
+
+  // ── API ──
+  // Total tickets the user holds for this campaign (data.items[].quantity)
+  const getPurchasedQuantity = (json) => {
+    const items = (json && json.data && Array.isArray(json.data.items) && json.data.items) || [];
+    return items.filter((v) => v && v.campaign === CAMPAIGN).reduce((sum, v) => sum + (Number(v.quantity) || 0), 0);
+  };
+
+  const checkPurchased = async () => {
+    const res = await fetch(VOUCHERS_ENDPOINT, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error('Vouchers request failed: HTTP ' + res.status);
+    return getPurchasedQuantity(await res.json()) > 0;
+  };
+
+  // ── UI ──
+  const showError = (text) => {
+    const btn = document.querySelector(BOOK_BTN);
+    if (!btn) return;
+    let msg = document.getElementById('xmas-purchase-error');
+    if (!msg) {
+      msg = document.createElement('p');
+      msg.id = 'xmas-purchase-error';
+      msg.className = 'xmas-purchase-error';
+      msg.setAttribute('role', 'alert');
+      (btn.closest('.xmas-event__cta') || btn).insertAdjacentElement('afterend', msg);
+    }
+    msg.textContent = text;
+  };
+
+  const clearError = () => {
+    const msg = document.getElementById('xmas-purchase-error');
+    if (msg) msg.remove();
+  };
+
+  const closeTicketModal = () => {
+    const modal = document.getElementById('ticket-modal');
+    if (modal) modal.hidden = true;
+  };
+
+  const markPurchased = () => {
+    purchased = true;
+    closeTicketModal();
+    clearError();
+    const btn = document.querySelector(BOOK_BTN);
+    if (btn) {
+      btn.disabled = true;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.removeAttribute('aria-haspopup');
+      btn.classList.add('is-purchased');
+      btn.textContent = TEXT_PURCHASED;
+    }
+    const soldOut = document.getElementById('xmas-sold-out-msg');
+    if (soldOut) soldOut.remove();
+  };
+
+  const setChecking = (btn, on) => {
+    checking = on;
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    btn.classList.toggle('is-checking', on);
+    if (btn.matches(BOOK_BTN)) {
+      if (on) {
+        btn.dataset.label = btn.textContent;
+        btn.textContent = TEXT_CHECKING;
+      } else if (!purchased && btn.dataset.label) {
+        btn.textContent = btn.dataset.label;
+      }
+    }
+  };
+
+  // Re-run the click so the existing handlers (open popup / open payment) work as before
+  const replay = (btn) => {
+    bypass = true;
+    try {
+      btn.click();
+    } finally {
+      bypass = false;
+    }
+  };
+
+  // ── Guard: runs before every other click handler on the page ──
+  document.addEventListener(
+    'click',
+    function (e) {
+      if (bypass) return;
+      const btn = e.target && e.target.closest && e.target.closest(BOOK_BTN + ',' + PAY_BTN);
+      if (!btn) return;
+      if (!isLoggedIn()) return; // existing logic shows the login modal
+
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (purchased) {
+        markPurchased();
+        return;
+      }
+      if (checking) return;
+
+      setChecking(btn, true);
+      checkPurchased()
+        .then((has) => {
+          setChecking(btn, false);
+          if (has) {
+            markPurchased();
+            return;
+          }
+          clearError();
+          replay(btn);
+        })
+        .catch((err) => {
+          console.error('[Tickets] Could not check existing purchases', err);
+          setChecking(btn, false);
+          if (BLOCK_ON_ERROR) {
+            showError(TEXT_ERROR);
+          } else {
+            replay(btn);
+          }
+        });
+    },
+    true,
+  );
+
+  // ── Check on page load / after login, so returning buyers see it straight away ──
+  const precheck = () => {
+    if (!isLoggedIn() || purchased) return;
+    checkPurchased()
+      .then((has) => {
+        if (has) markPurchased();
+      })
+      .catch(() => {}); // the click guard will try again
+  };
+
+  let tries = 0;
+  const waitForLogin = setInterval(() => {
+    tries++;
+    if (isLoggedIn()) {
+      clearInterval(waitForLogin);
+      precheck();
+    } else if (tries > 20) {
+      clearInterval(waitForLogin); // ~10s, then rely on the login event / click guard
+    }
+  }, 500);
+
+  if (window.gbnID && typeof window.gbnID.on === 'function') {
+    window.gbnID.on('login', precheck);
+  }
+
+  // ── After a successful payment in this session, lock the button straight away ──
+  const success = document.getElementById('modal-success');
+  if (success && 'MutationObserver' in window) {
+    new MutationObserver(() => {
+      if (success.style.display !== 'none') {
+        purchased = true;
+        const btn = document.querySelector(BOOK_BTN);
+        if (btn) {
+          btn.disabled = true;
+          btn.classList.add('is-purchased');
+          btn.textContent = TEXT_PURCHASED;
+        }
+      }
+    }).observe(success, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+  }
+})();
+</script>
+
+<!-- Booking flow: quantity, HubSpot guest form, validation, hand-off to checkout -->
+<script>
+(function () {
+  // ── Settings (all environment-specific values come from GBN_CONFIG) ──
+  const cfg = window.GBN_CONFIG;
+  const PRICE = cfg.tickets.price; // price per ticket in GBP
+  const MAX = cfg.tickets.maxPerUser; // max tickets per user
+  const ITEM_CODE = cfg.payments.eventItemCode; // billing item for this event
+  const GENERIC_ITEM_CODE = cfg.payments.genericItemCode; // item the site-wide checkout sends by default
+  const DONATIONS_ENDPOINT = cfg.payments.donationsUrl;
+
+  // HubSpot developer embed - the form is rendered as HTML on our page (not in an iframe)
+  const HS_PORTAL_ID = cfg.hubspot.portalId;
+  const HS_FORM_ID = cfg.hubspot.formId;
+  const HS_REGION = cfg.hubspot.region;
+  const HS_SCRIPT = `https://js-${HS_REGION}.hsforms.net/forms/embed/developer/${HS_PORTAL_ID}.js`;
+
+  // HubSpot field names = "0-1/" + property INTERNAL name (0-1 = contact)
+  const FIELD_EMAIL = cfg.hubspotFields.email;
+  const FIELD_TICKETS = cfg.hubspotFields.tickets; // hidden field
+  const FIELD_GBNID = cfg.hubspotFields.userId; // hidden field
+  const FIELD_EVENT_EMAIL = cfg.hubspotFields.eventEmail; // visible email field, prefilled from the account
+
+  // NEW: names - letters only (any language), plus spaces, hyphens, apostrophes and dots.
+  // Blocks HTML tags, numbers and =/+/@ at the start.
+  const NAME_FIELD_MATCH = /(first|last)_?name/i;
+  // Built from a string, so older JS tools on the CMS can't break the whole script.
+  // Fallback: Latin letters incl. accents (e.g. accented letters) if the browser can't use \p{L}.
+  let NAME_PATTERN;
+  try {
+    NAME_PATTERN = new RegExp("^[\\p{L}\\p{M}][\\p{L}\\p{M}' .\\u2019-]*$", 'u');
+  } catch (err) {
+    NAME_PATTERN = /^[A-Za-z\u00C0-\u024F\u1E00-\u1EFF][A-Za-z\u00C0-\u024F\u1E00-\u1EFF' .\u2019-]*$/;
+  }
+  const NAME_ERROR =
+    'Please enter first and last names as shown on the photo ID, using letters only (spaces, hyphens and apostrophes are allowed).';
+
+  // NEW: visible email fields (the hidden account email is not checked - it comes from gbnID)
+  const EMAIL_FIELD_MATCH = /email/i;
+  const EMAIL_PATTERN = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/;
+  const EMAIL_ERROR = 'Please enter a valid email address (for example name@example.com).';
+
+  // NEW: every other text answer (address, town, county, postcode, social media handles):
+  // no < or > anywhere (blocks HTML tags) and no = or + at the start (spreadsheet formulas).
+  // Digits, @ (social handles), commas, slashes etc. stay allowed.
+  // "+" is allowed when a number follows (phone numbers like +44 790…), blocked otherwise (e.g. "+cmd")
+  const TEXT_BLOCKED = /[<>]|^=|^\+(?![\s\d(])/;
+  const TEXT_ERROR =
+    'Some answers contain characters that are not allowed (< or >, or = / + at the start). Please remove them and submit the form again.';
+
+  // ── SALES SWITCH ──
+  // true  = tickets on sale
+  // false = sales closed: "Book Tickets" becomes "Sold out" and the popup never opens
+  const isLiveShowOpen = cfg.tickets.salesOpen;
+  const SOLD_OUT_BTN_TEXT = 'Sold out';
+  const SOLD_OUT_MSG = 'Tickets for this event are no longer available. Thank you for your interest!';
+  const FORM_LOAD_ERROR = 'The booking form could not be loaded. Please refresh the page and try again.';
+  const FORM_LOADING_TEXT = 'Loading the form...'; // NEW: shown until the HubSpot form is ready
+
+  const modal = document.getElementById('ticket-modal');
+  const openBtn = document.getElementById('ticket-btn-1');
+  if (!modal || !openBtn) return;
+  const formWrap = document.querySelector('.tmodal-form');
+
+  // Sales closed -> lock the button, show a message and stop here
+  if (!isLiveShowOpen) {
+    openBtn.disabled = true;
+    openBtn.setAttribute('aria-disabled', 'true');
+    openBtn.removeAttribute('aria-haspopup');
+    openBtn.classList.add('is-sold-out');
+    openBtn.textContent = SOLD_OUT_BTN_TEXT;
+
+    if (!document.getElementById('xmas-sold-out-msg')) {
+      const msg = document.createElement('p');
+      msg.id = 'xmas-sold-out-msg';
+      msg.className = 'xmas-sold-out-msg';
+      msg.setAttribute('role', 'status');
+      msg.textContent = SOLD_OUT_MSG;
+      (openBtn.closest('.xmas-event__cta') || openBtn).insertAdjacentElement('afterend', msg);
+    }
+    modal.hidden = true;
+    return;
+  }
+
+  // Move the popup to <body> so no parent container can clip or restyle it
+  document.body.appendChild(modal);
+
+  // NEW: warm up the connection to HubSpot and download its script in advance,
+  // so the form appears faster when the user clicks "Continue to details"
+  const warmUp = () => {
+    const add = (rel, href, extra) => {
+      if (document.querySelector(`link[rel="${rel}"][href="${href}"]`)) return;
+      const link = document.createElement('link');
+      link.rel = rel;
+      link.href = href;
+      Object.assign(link, extra || {});
+      document.head.appendChild(link);
+    };
+    add('preconnect', `https://js-${HS_REGION}.hsforms.net`, { crossOrigin: 'anonymous' });
+    add('preconnect', `https://forms-${HS_REGION}.hsforms.com`, { crossOrigin: 'anonymous' });
+    add('preload', HS_SCRIPT, { as: 'script' });
+  };
+  warmUp();
+
+  const minus = modal.querySelector('[data-step="-1"]');
+  const plus = modal.querySelector('[data-step="1"]');
+  const qtyEl = document.getElementById('tmodal-qty');
+  const totalEl = document.getElementById('tmodal-total');
+  const nextBtn = document.getElementById('tmodal-next'); // "Continue to guest details"
+  const changeBtn = document.getElementById('tmodal-change'); // "Change number of tickets"
+  const editBtn = document.getElementById('tmodal-edit'); // NEW: "Edit your details" (after submission)
+  const submitBtn = document.getElementById('tmodal-submit');
+  const lockHint = document.getElementById('tmodal-lock-hint');
+  const errorEl = document.getElementById('tmodal-error');
+  const formIntro = document.getElementById('tmodal-form-intro'); // NEW: text above the form
+  const amountInput = document.getElementById('gbn-other-amount'); // read by the site-wide checkout script
+  submitBtn.dataset.plan = cfg.payments.checkoutPlan; // tells the checkout script which plan to open
+
+  // NEW: message above the form (e.g. "Please enter a valid email address")
+  const warnEl = document.createElement('p');
+  warnEl.className = 'tmodal-form-warning';
+  warnEl.setAttribute('role', 'alert');
+  warnEl.hidden = true;
+  if (formWrap) formWrap.insertAdjacentElement('beforebegin', warnEl);
+  const showNotice = () => {
+    warnEl.textContent = formNotice;
+    warnEl.hidden = !formNotice || !formLoaded;
+  };
+
+  let qty = 1;
+  let formLoaded = false; // guest form is shown for the chosen number of tickets
+  let formDone = false; // becomes true after the HubSpot form is submitted
+  let hsForm = null; // HubSpot form instance (set when the form is ready)
+  let formInserted = false;
+  let userPrefilled = false;
+  let submittedQty = null; // NEW: number of tickets in the last submitted form
+  let savedValues = null; // NEW: answers from the last submission, used to pre-fill the form again
+  let pendingRestore = false; // NEW: put the saved answers back when the fresh form is ready
+  let formNotice = ''; // NEW: validation message shown above the form until it is fixed
+
+  // ── Quantity + steps ──
+  // Quantity is locked while the guest form is shown, so the number of guests
+  // in the form always matches the number of tickets paid for.
+  const render = () => {
+    qtyEl.textContent = qty;
+    totalEl.textContent = `£${(qty * PRICE).toFixed(2)}`;
+    minus.disabled = formLoaded || qty === 1;
+    plus.disabled = formLoaded || qty === MAX;
+    if (amountInput) amountInput.value = String(qty * PRICE);
+  };
+
+  const updateSteps = () => {
+    const canPay = formLoaded && formDone; // payment only next to a submitted form
+    if (nextBtn) nextBtn.hidden = formLoaded;
+    // NEW: "Change number of tickets" stays available, also after the form was submitted
+    if (changeBtn) changeBtn.hidden = !formLoaded;
+    if (editBtn) editBtn.hidden = !canPay; // NEW: edit only after the form was submitted
+    if (formWrap) formWrap.hidden = !formLoaded;
+    if (formIntro) formIntro.hidden = !formLoaded || formDone; // intro only above the form, hidden after submission
+    submitBtn.disabled = !canPay;
+    submitBtn.hidden = !canPay;
+    if (lockHint) lockHint.hidden = !formLoaded || formDone;
+    showNotice(); // NEW
+  };
+
+  const showError = (text) => {
+    if (errorEl) errorEl.textContent = text || '';
+  };
+
+  // ── HubSpot form ──
+  const isOurForm = (event) => !!(event && event.detail && event.detail.formId === HS_FORM_ID);
+
+  const setField = (name, value) => {
+    if (!hsForm) return;
+    try {
+      hsForm.setFieldValue(name, value);
+    } catch (err) {
+      console.warn('[Tickets] Could not set HubSpot field', name, err);
+    }
+  };
+
+  // Email + gbnID only once, so we never overwrite what the user typed
+  const prefillUser = () => {
+    if (!hsForm || userPrefilled) return;
+    userPrefilled = true;
+    const user = (window.gbnID && window.gbnID._currentUser) || {};
+    if (typeof user.email === 'string' && user.email.trim()) {
+      setField(FIELD_EMAIL, user.email.trim());
+      setField(FIELD_EVENT_EMAIL, user.email.trim()); // NEW: same email in the "Email address" field
+    }
+    if (user.id) setField(FIELD_GBNID, String(user.id));
+  };
+
+  // Number of tickets -> shows / hides the Guest 2 section (HubSpot conditional logic)
+  const setTickets = () => setField(FIELD_TICKETS, String(qty));
+
+  // NEW: account email is visible but read-only (possible because the developer embed
+  // renders the form as HTML on our page). readonly fields are still submitted to HubSpot.
+  const EMAIL_INPUT_SELECTOR = `input[name="${FIELD_EMAIL}"], input[name="email"]`;
+  const lockEmail = () => {
+    if (!formWrap) return;
+    formWrap.querySelectorAll(EMAIL_INPUT_SELECTOR).forEach((input) => {
+      if (input.readOnly && input.classList.contains('tmodal-locked')) return;
+      input.readOnly = true;
+      input.setAttribute('aria-readonly', 'true');
+      input.classList.add('tmodal-locked');
+      input.title = 'This is the email address linked to your account';
+    });
+  };
+  // HubSpot can re-render its fields, so the lock is re-applied whenever the form changes
+  if (formWrap && 'MutationObserver' in window) {
+    new MutationObserver(lockEmail).observe(formWrap, { childList: true, subtree: true });
+  }
+
+  // NEW: put the answers from the last submission back into the fresh form
+  // (the ticket count is not restored - it always comes from the stepper)
+  const restoreAnswers = () => {
+    if (!pendingRestore || !savedValues) return;
+    pendingRestore = false;
+    const entries = Array.isArray(savedValues)
+      ? savedValues.map((f) => [f && f.name, f && f.value])
+      : Object.entries(savedValues);
+    entries.forEach(([name, value]) => {
+      if (!name || name === FIELD_TICKETS || value === undefined || value === null || value === '') return;
+      setField(name, value);
+    });
+  };
+
+  // NEW: answer validation (names, emails, other text) before payment
+  // Returns an error message, or '' when all answers are fine
+  const checkAnswers = (values) => {
+    const entries = Array.isArray(values)
+      ? values.map((f) => [f && f.name, f && f.value])
+      : Object.entries(values || {});
+    for (const [name, value] of entries) {
+      if (!name) continue;
+      if (value === null || value === undefined || value === '') continue; // empty / hidden Guest 2 field
+      if (typeof value !== 'string' && typeof value !== 'number') continue; // dates, checkboxes etc.
+      const text = String(value).trim();
+
+      if (NAME_FIELD_MATCH.test(name)) {
+        if (!NAME_PATTERN.test(text)) return NAME_ERROR; // NEW
+      } else if (EMAIL_FIELD_MATCH.test(name) && name !== FIELD_EMAIL) {
+        if (!EMAIL_PATTERN.test(text)) return EMAIL_ERROR; // NEW
+      } else if (name !== FIELD_EMAIL && name !== FIELD_TICKETS && name !== FIELD_GBNID) {
+        if (typeof value === 'string' && TEXT_BLOCKED.test(text)) return TEXT_ERROR; // NEW: all other text fields
+      }
+    }
+    return '';
+  };
+
+  // Listeners must exist BEFORE the HubSpot embed script runs
+  window.addEventListener('hs-form-event:on-ready', (event) => {
+    if (!isOurForm(event)) return;
+    hsForm = window.HubSpotFormsV4 ? window.HubSpotFormsV4.getFormFromEvent(event) : null;
+    showError('');
+    const loading = formWrap && formWrap.querySelector('.tmodal-form-loading'); // NEW
+    if (loading) loading.remove();
+    prefillUser();
+    restoreAnswers(); // NEW: answers from the last submission (when editing)
+    setTickets();
+    lockEmail(); // NEW: email from gbnID, visible but not editable
+  });
+
+  window.addEventListener('hs-form-event:on-submission:success', (event) => {
+    if (!isOurForm(event)) return;
+    submittedQty = qty; // remember which quantity this submission was for
+
+    const unlockPayment = () => {
+      formNotice = '';
+      formDone = true;
+      render();
+      updateSteps();
+      submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      submitBtn.focus({ preventScroll: true });
+    };
+
+    if (!hsForm || typeof hsForm.getFormFieldValues !== 'function') {
+      unlockPayment(); // cannot read the answers: do not block the user
+      return;
+    }
+
+    // NEW: keep a copy of the answers and check them before payment
+    Promise.resolve(hsForm.getFormFieldValues())
+      .then((values) => {
+        savedValues = values;
+        const problem = checkAnswers(values);
+        if (!problem) {
+          unlockPayment();
+          return;
+        }
+        // Invalid answer: reopen the form with the answers and show the message
+        formNotice = problem;
+        formDone = true; // so resetForm can reopen it
+        resetForm();
+        render();
+        updateSteps();
+        warnEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      })
+      .catch(unlockPayment);
+  });
+
+  // NEW: embed markup + a loading line that disappears when the form is ready
+  const formMarkup = () =>
+    `<p class="tmodal-form-loading">${FORM_LOADING_TEXT}</p>` +
+    `<div class="hs-form-html" data-region="${HS_REGION}" data-form-id="${HS_FORM_ID}" data-portal-id="${HS_PORTAL_ID}"></div>`;
+
+  // Insert the embed only once (the same form instance is reused)
+  const insertForm = () => {
+    if (formInserted || !formWrap) return;
+    formInserted = true;
+    formWrap.innerHTML = formMarkup();
+
+    if (!document.querySelector(`script[src="${HS_SCRIPT}"]`)) {
+      const script = document.createElement('script');
+      script.src = HS_SCRIPT;
+      script.defer = true;
+      script.onerror = () => showError(FORM_LOAD_ERROR);
+      document.body.appendChild(script);
+    }
+
+    // Safety net: tell the user if the form never loads
+    setTimeout(() => {
+      if (!hsForm) showError(FORM_LOAD_ERROR);
+    }, 15000);
+  };
+
+  // NEW: load the embed again from scratch (used by resetForm)
+  const rebuildForm = () => {
+    if (!formWrap) return;
+    formWrap.innerHTML = formMarkup();
+    document.querySelectorAll(`script[src^="${HS_SCRIPT}"]`).forEach((old) => old.remove());
+    const script = document.createElement('script');
+    script.src = HS_SCRIPT; // NEW: same URL, so the browser takes it from cache (faster)
+    script.defer = true;
+    script.onerror = () => showError(FORM_LOAD_ERROR);
+    document.body.appendChild(script);
+    setTimeout(() => {
+      if (!hsForm) showError(FORM_LOAD_ERROR);
+    }, 15000);
+  };
+
+  // NEW: after a submission, load the form again (with the previous answers) straight away.
+  // (Reloading only the iframe made HubSpot wait several seconds before the form came back.)
+  const resetForm = () => {
+    formDone = false;
+    hsForm = null;
+    userPrefilled = false; // fill the email again in the new form
+    pendingRestore = true; // show the previous answers in the fresh form
+    showError('');
+    rebuildForm();
+  };
+
+  // ── Events ──
+  minus.addEventListener('click', () => {
+    if (formLoaded) return;
+    if (qty > 1) qty--;
+    render();
+  });
+
+  plus.addEventListener('click', () => {
+    if (formLoaded) return;
+    if (qty < MAX) qty++;
+    render();
+  });
+
+  // Step 1 -> 2: show the guest form for the chosen number of tickets
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      formLoaded = true;
+      if (!formInserted) {
+        insertForm(); // first time: load the form
+      } else if (formDone) {
+        // NEW: after a submission the form always opens again with the previous answers,
+        // whether the number of tickets changed or not, so details can be edited and resubmitted
+        resetForm();
+      } else {
+        setTickets(); // form not submitted yet: update the number of tickets (answers are kept)
+      }
+      render();
+      updateSteps();
+    });
+  }
+
+  // NEW: "Edit your details" - reopen the form with the previous answers, same number of tickets.
+  // The user changes what they need and submits again; payment unlocks after that submission.
+  if (editBtn) {
+    editBtn.addEventListener('click', () => {
+      if (!formDone) return;
+      resetForm();
+      render();
+      updateSteps();
+    });
+  }
+
+  // Back to step 1 (before or after submission)
+  if (changeBtn) {
+    changeBtn.addEventListener('click', () => {
+      // NEW: works before and after submission
+      formLoaded = false;
+      render();
+      updateSteps();
+    });
+  }
+
+  // "Book tickets": only logged-in users can open the popup
+  openBtn.addEventListener('click', () => {
+    if (!(window.gbnID && window.gbnID._isLoggedIn)) {
+      if (window.gbnID) window.gbnID.openLoginModal({ login: true });
+      return;
+    }
+    if (!formLoaded) qty = 1; // keep the quantity if the guest form is already shown
+    render();
+    updateSteps();
+    modal.hidden = false;
+  });
+
+  modal.querySelector('.tmodal-close').addEventListener('click', () => {
+    modal.hidden = true;
+  });
+
+  // NEW: "terms and conditions" link in the popup -> close the popup and scroll to the terms
+  // (the booking state is kept, so "Book Tickets" reopens the popup where the user left off)
+  modal.addEventListener('click', (e) => {
+    const link = e.target.closest && e.target.closest('.tmodal-terms-link');
+    if (!link) return;
+    e.preventDefault();
+    modal.hidden = true;
+    const terms = document.getElementById('ticket-terms');
+    if (terms) terms.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // "Continue to payment": runs BEFORE the site-wide checkout click handler,
+  // so the correct amount is set before the payment modal opens
+  submitBtn.addEventListener('click', () => {
+    if (amountInput) amountInput.value = String(qty * PRICE);
+    // The confirmation text lives in the "Payment modal" HTML (#ticket-success-message)
+    modal.hidden = true; // the site-wide checkout script opens the payment modal next
+  });
+
+  // ── Send the payment to the event's ticket item ──
+  // The site-wide checkout always sends the generic item with quantity 1.
+  // On this page we change it to our event item, with quantity = number of tickets.
+  const originalFetch = window.fetch;
+
+  window.fetch = function (url, options) {
+    if (url === DONATIONS_ENDPOINT && options && typeof options.body === 'string') {
+      try {
+        const body = JSON.parse(options.body);
+        const item = body.line_items && body.line_items[0];
+
+        if (item && item.item_code === GENERIC_ITEM_CODE) {
+          // Work out ticket count from the amount (e.g. £4 = 2 tickets)
+          const tickets = Math.round(item.unit_amount / PRICE);
+
+          if (tickets >= 1 && tickets <= MAX) {
+            body.line_items = [{ item_code: ITEM_CODE, quantity: tickets, unit_amount: PRICE }];
+            options = Object.assign({}, options, { body: JSON.stringify(body) });
+          }
+        }
+      } catch (err) {
+        console.error('[Tickets] Could not update the payment request', err);
+      }
+    }
+
+    return originalFetch.call(window, url, options);
+  };
+})();
+</script>
+
+<!-- FAQ accordion -->
+<script>
+document.querySelectorAll('.faq-toggle').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var item = btn.closest('.faq-item');
+    var isOpen = item.classList.contains('faq-item--open');
+
+    // Close all
+    document.querySelectorAll('.faq-item--open').forEach(function (el) {
+      el.classList.remove('faq-item--open');
+    });
+
+    // Open if it was closed
+    if (!isOpen) {
+      item.classList.add('faq-item--open');
+    }
+  });
+});
+</script>
+</body>
+</html>
