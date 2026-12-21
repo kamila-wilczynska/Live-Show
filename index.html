@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Event ticket booking – demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="demo-bar">
+    <span>Demo controls:</span>
+    <a href="?user=member">Logged in</a>
+    <a href="?user=anon">Logged out</a>
+    <a href="?user=member&sales=closed">Sales closed</a>
+    <button type="button" id="reset-demo">Reset purchase</button>
+  </div>
+
+  <header class="hero">
+    <p class="hero-date">Friday 18 December 2026 | Riverside Hall, Exampleton</p>
+    <h1>Winter Gala Evening</h1>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h2>An evening of music and conversation</h2>
+      <p>Join us for a relaxed winter evening with live music, a guest speaker and an audience Q&amp;A.</p>
+      <p>Doors open at 5pm and the programme starts at 6pm. Places are limited, so book early.</p>
+
+      <div class="charity">
+        <div>
+          <h3>In support of Exampleton Community Pantry</h3>
+          <p>Every ticket is just £2, and all proceeds go to a fictional local charity used for this demo.</p>
+        </div>
+        <div class="charity-art" role="img" aria-label="Placeholder illustration"></div>
+      </div>
+
+      <ul class="event-details">
+        <li><strong>Date:</strong> 18 December</li>
+        <li><strong>Location:</strong> Riverside Hall, Exampleton</li>
+        <li><strong>Doors open:</strong> 5pm</li>
+        <li><strong>Programme:</strong> 6pm</li>
+      </ul>
+
+      <div class="cta">
+        <button type="button" id="book-btn" class="btn" aria-haspopup="dialog" aria-controls="booking-modal">Book tickets</button>
+        <p id="book-msg" class="cta-msg" role="status"></p>
+      </div>
+    </section>
+
+    <section class="terms" id="terms">
+      <h2>Ticket terms</h2>
+      <ul>
+        <li><strong>Verification:</strong> All bookings are subject to checks. Failed checks are refunded in full.</li>
+        <li><strong>Allocation:</strong> A maximum of two tickets per person applies.</li>
+        <li><strong>Refunds:</strong> Tickets are non-refundable unless required by law.</li>
+        <li><strong>Age:</strong> All guests must be 18 or over and bring photo ID.</li>
+      </ul>
+    </section>
+
+    <section class="faq">
+      <h2>FAQ</h2>
+      <div class="faq-item">
+        <button type="button" class="faq-toggle" aria-expanded="false">What should I wear?</button>
+        <div class="faq-body" hidden><p>Smart casual. You may appear on camera, so avoid large logos.</p></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-toggle" aria-expanded="false">Can I bring food or drinks?</button>
+        <div class="faq-body" hidden><p>No, but there is a bar in the waiting area before and after the show.</p></div>
+      </div>
+      <div class="faq-item">
+        <button type="button" class="faq-toggle" aria-expanded="false">Will parking be available?</button>
+        <div class="faq-body" hidden><p>Yes, free parking is available on site.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Booking modal -->
+  <div class="overlay" id="booking-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" aria-label="Close booking window">&times;</button>
+      <h2 id="modal-title">Book your tickets</h2>
+      <p class="modal-event">Winter Gala Evening<br />Friday 18 December | Riverside Hall</p>
+
+      <!-- Step 1: quantity -->
+      <div class="row">
+        <span id="qty-label" class="label">Number of tickets</span>
+        <div class="stepper" role="group" aria-labelledby="qty-label">
+          <button type="button" id="minus" aria-label="Remove one ticket">&minus;</button>
+          <output id="qty" aria-live="polite">1</output>
+          <button type="button" id="plus" aria-label="Add one ticket">+</button>
+        </div>
+      </div>
+      <p class="hint" id="price-hint"></p>
+      <div class="total"><span>Total</span><strong id="total">£2.00</strong></div>
+
+      <button type="button" class="btn btn--block" id="next">Continue to details</button>
+      <button type="button" class="btn btn--outline btn--block" id="change" hidden>Change number of tickets</button>
+
+      <!-- Step 2: guest details -->
+      <form id="guest-form" novalidate hidden>
+        <p class="notice">All bookings are subject to verification. Please read the <a href="#terms" id="terms-link">ticket terms</a>.</p>
+        <p class="warning" id="warning" role="alert" hidden></p>
+
+        <label>Account email
+          <input type="email" id="email" readonly class="locked" />
+        </label>
+
+        <fieldset>
+          <legend>Guest 1</legend>
+          <label>First name <input name="firstName1" autocomplete="given-name" required /></label>
+          <label>Last name <input name="lastName1" autocomplete="family-name" required /></label>
+          <label>Postcode <input name="postcode1" autocomplete="postal-code" required /></label>
+        </fieldset>
+
+        <fieldset id="guest2" hidden>
+          <legend>Guest 2</legend>
+          <label>First name <input name="firstName2" required /></label>
+          <label>Last name <input name="lastName2" required /></label>
+          <label>Postcode <input name="postcode2" required /></label>
+        </fieldset>
+
+        <button type="submit" class="btn btn--block">Save details</button>
+      </form>
+
+      <!-- Step 3: payment (mock) -->
+      <div id="pay-step" hidden>
+        <p class="notice">Details saved. This is a demo, so no real payment is taken.</p>
+        <button type="button" class="btn btn--outline btn--block" id="edit">Edit your details</button>
+        <button type="button" class="btn btn--block" id="pay">Pay (demo)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
